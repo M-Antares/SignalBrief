@@ -40,6 +40,7 @@ jobs:
       - name: Generate and archive available editions
         if: ${{ !inputs.check_only }}
         env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_PROVIDER: ${{ secrets.LLM_PROVIDER }}
           LLM_MODEL: ${{ secrets.LLM_MODEL }}
@@ -55,7 +56,7 @@ jobs:
               path="outputs/think-tanks/$TODAY.md"
               flags=(--think)
             fi
-            if [[ -n "$LLM_API_KEY" ]]; then
+            if [[ -n "$OPENAI_API_KEY" || -n "$LLM_API_KEY" ]]; then
               if python scripts/generate_briefing_api.py --raw "$dir/$edition.json" --out "$dir/generated.md" --date "$TODAY" "${flags[@]}"; then
                 mv "$dir/generated.md" "$dir/$edition.md"
               else
